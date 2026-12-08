@@ -14,7 +14,7 @@ export const SOBRE = {
   medicos: [
     {
       nome: "Dr. Francisco Martiniano",
-      linha: "Médico pediatra · formado em 2018 pela Universidade de Marília · pós-graduação em geriatria e em autismo infantil (NÃO ESPECIALISTA)",
+      linha: "Médico pediatra · formado em 2018 pela Universidade de Marília · pós-graduação em geriatria e em autismo infantil",
       registro: "CRM-SP 199456 · RQE 155505",
       texto: [
         "Pediatra, o Francisco sempre atendeu urgência e emergência e cuida de crianças e de famílias. No consultório, ouve todos os dias as mesmas perguntas: é febre ou não é, por que ele chora tanto, essa vacina pode atrasar, o peso está bom, quando começar a comida, ele já devia estar falando. Perguntas simples para quem é médico e enormes para quem está vivendo aquilo pela primeira vez.",

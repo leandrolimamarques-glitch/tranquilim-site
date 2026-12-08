@@ -1,5 +1,6 @@
 // Aba "Quem somos". Texto institucional: segue as regras de publicidade médica do
-// CFM (Resolução 2.336/2023): nome com CRM, sem anunciar especialidade sem RQE,
+// CFM (Resolução 2.336/2023): nome com CRM, especialidade só com RQE (pós-graduação
+// lato sensu só como "NÃO ESPECIALISTA"),
 // sem superlativos nem promessa de resultado. Edite à vontade, mantendo isso.
 
 export type Medico = { nome: string; linha: string; registro: string; texto: string[] };
@@ -13,10 +14,10 @@ export const SOBRE = {
   medicos: [
     {
       nome: "Dr. Francisco Martiniano",
-      linha: "Médico formado em 2018 pela Universidade de Marília · pós-graduação em pediatria, em geriatria e em autismo infantil",
-      registro: "CRM-SP 199456",
+      linha: "Médico pediatra · formado em 2018 pela Universidade de Marília · pós-graduação em geriatria e em autismo infantil (NÃO ESPECIALISTA)",
+      registro: "CRM-SP 199456 · RQE 155505",
       texto: [
-        "O Francisco sempre atendeu urgência e emergência e cuida de crianças e de famílias. No consultório, ouve todos os dias as mesmas perguntas: é febre ou não é, por que ele chora tanto, essa vacina pode atrasar, o peso está bom, quando começar a comida, ele já devia estar falando. Perguntas simples para quem é médico e enormes para quem está vivendo aquilo pela primeira vez.",
+        "Pediatra, o Francisco sempre atendeu urgência e emergência e cuida de crianças e de famílias. No consultório, ouve todos os dias as mesmas perguntas: é febre ou não é, por que ele chora tanto, essa vacina pode atrasar, o peso está bom, quando começar a comida, ele já devia estar falando. Perguntas simples para quem é médico e enormes para quem está vivendo aquilo pela primeira vez.",
         "A pós-graduação em autismo infantil trouxe um olhar atento para o desenvolvimento: perceber cedo o que merece atenção, sem alarmar e sem deixar passar. A formação em geriatria, curiosamente, ensinou a mesma coisa que a pediatria: cuidar bem é cuidar da família inteira, não só de quem está na maca.",
         "Pai do João Francisco, sabe na pele que a dúvida não escolhe horário. É ele quem acompanha as famílias no app, com a carteira de vacinas, a curva de crescimento e as perguntas à vista.",
       ],

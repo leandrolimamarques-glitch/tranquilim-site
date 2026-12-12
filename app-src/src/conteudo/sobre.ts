@@ -1,7 +1,6 @@
 // Aba "Quem somos". Texto institucional: segue as regras de publicidade médica do
-// CFM (Resolução 2.336/2023): nome com CRM, especialidade só com RQE (pós-graduação
-// lato sensu só como "NÃO ESPECIALISTA"),
-// sem superlativos nem promessa de resultado. Edite à vontade, mantendo isso.
+// CFM (Resolução 2.336/2023): nome com CRM, especialidade só com RQE,
+// sem superlativos nem promessa de resultado. Não usar "não especialista". Edite à vontade, mantendo isso.
 
 export type Medico = { nome: string; linha: string; registro: string; texto: string[] };
 

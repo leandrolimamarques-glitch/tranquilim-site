@@ -67,12 +67,12 @@ function navegador() {
 
 describe("contas, crianças e pediatras", () => {
   const dono = navegador();
-  const chicao = navegador();
+  const francisco = navegador();
   const mae = navegador();
   const pai = navegador();
   const estranho = navegador();
   let joao = "";
-  let chicaoId = "";
+  let franciscoId = "";
 
   it("a primeira conta é o dono; as outras são família", async () => {
     expect((await dono("POST", "/api/conta/cadastro", { nome: "Leandro", email: "dono@x.com", senha: "123", aceite: VERSAO_TERMOS })).status).toBe(400);
@@ -81,35 +81,35 @@ describe("contas, crianças e pediatras", () => {
     const eu = (await dono("GET", "/api/conta")).corpo.conta;
     expect(eu.dono).toBe(true);
     expect(eu.pediatra).toBe(true);
-    await chicao("POST", "/api/conta/cadastro", { nome: "Chicão", email: "chicao@x.com", senha: "segredo123", aceite: VERSAO_TERMOS });
-    const c = (await chicao("GET", "/api/conta")).corpo.conta;
-    chicaoId = c.id;
+    await francisco("POST", "/api/conta/cadastro", { nome: "Francisco", email: "fran@x.com", senha: "segredo123", aceite: VERSAO_TERMOS });
+    const c = (await francisco("GET", "/api/conta")).corpo.conta;
+    franciscoId = c.id;
     expect(c.dono).toBe(false);
     expect(c.pediatra).toBe(false);
-    expect((await chicao("POST", "/api/conta/cadastro", { nome: "Xavier", email: "chicao@x.com", senha: "segredo123", aceite: VERSAO_TERMOS })).status).toBe(409);
-    expect((await estranho("POST", "/api/conta/entrar", { email: "chicao@x.com", senha: "errada123" })).status).toBe(401);
+    expect((await francisco("POST", "/api/conta/cadastro", { nome: "Xavier", email: "fran@x.com", senha: "segredo123", aceite: VERSAO_TERMOS })).status).toBe(409);
+    expect((await estranho("POST", "/api/conta/entrar", { email: "fran@x.com", senha: "errada123" })).status).toBe(401);
   });
 
   it("só o dono ativa pediatra; antes disso não há painel", async () => {
-    expect((await chicao("GET", "/api/pediatra/pacientes")).status).toBe(403);
-    expect((await chicao("GET", "/api/admin/contas")).status).toBe(403);
-    const lista = (await dono("GET", "/api/admin/contas?busca=chic")).corpo.contas;
+    expect((await francisco("GET", "/api/pediatra/pacientes")).status).toBe(403);
+    expect((await francisco("GET", "/api/admin/contas")).status).toBe(403);
+    const lista = (await dono("GET", "/api/admin/contas?busca=fran")).corpo.contas;
     expect(lista).toHaveLength(1);
-    await dono("PUT", `/api/admin/contas/${chicaoId}`, { pediatra: true, registro: "CRM-SP 1" });
-    expect((await chicao("GET", "/api/pediatra/pacientes")).status).toBe(200);
-    expect((await chicao("GET", "/api/pediatras?busca=chi")).corpo.pediatras[0].nome).toBe("Chicão");
+    await dono("PUT", `/api/admin/contas/${franciscoId}`, { pediatra: true, registro: "CRM-SP 1" });
+    expect((await francisco("GET", "/api/pediatra/pacientes")).status).toBe(200);
+    expect((await francisco("GET", "/api/pediatras?busca=fra")).corpo.pediatras[0].nome).toBe("Francisco");
   });
 
   it("família cadastra criança e escolhe o pediatra da rede; ele passa a ver", async () => {
     await mae("POST", "/api/conta/cadastro", { nome: "Mariana", email: "mae@x.com", senha: "segredo123", aceite: VERSAO_TERMOS });
     joao = (await mae("POST", "/api/criancas", { crianca: { nome: "João", nascimento: "2026-01-01", sexo: "menino" } })).corpo.id;
     expect((await mae("GET", "/api/conta")).corpo.criancas[0].crianca.nome).toBe("João");
-    expect((await chicao("GET", `/api/criancas/${joao}/doc`)).status).toBe(404);
-    await mae("POST", `/api/criancas/${joao}/pediatra`, { pediatraId: chicaoId });
-    const pac = (await chicao("GET", "/api/pediatra/pacientes")).corpo.pacientes;
+    expect((await francisco("GET", `/api/criancas/${joao}/doc`)).status).toBe(404);
+    await mae("POST", `/api/criancas/${joao}/pediatra`, { pediatraId: franciscoId });
+    const pac = (await francisco("GET", "/api/pediatra/pacientes")).corpo.pacientes;
     expect(pac[0].crianca.nome).toBe("João");
     expect(pac[0].responsaveis).toBe("Mariana");
-    expect((await mae("GET", "/api/conta")).corpo.criancas[0].pediatras[0].nome).toBe("Chicão");
+    expect((await mae("GET", "/api/conta")).corpo.criancas[0].pediatras[0].nome).toBe("Francisco");
   });
 
   it("pediatra pede pelo e-mail; só entra depois que a família aceita", async () => {
@@ -133,7 +133,7 @@ describe("contas, crianças e pediatras", () => {
     await Promise.all([
       mae("PUT", `/api/criancas/${joao}/doc`, { doc: gravar({}, "diario", { id: "d1", tipo: "mamada", quando: "2026-11-10T03:00:00Z" }, t) }),
       pai("PUT", `/api/criancas/${joao}/doc`, { doc: gravar({}, "diario", { id: "d2", tipo: "xixi", quando: "2026-11-10T03:10:00Z" }, t) }),
-      chicao("PUT", `/api/criancas/${joao}/doc`, { doc: gravar({}, "medidas", { id: "m1", data: "2026-11-10", pesoKg: 7.2, origem: "consulta" }, t) }),
+      francisco("PUT", `/api/criancas/${joao}/doc`, { doc: gravar({}, "medidas", { id: "m1", data: "2026-11-10", pesoKg: 7.2, origem: "consulta" }, t) }),
     ]);
     const v = docParaVista((await pai("GET", `/api/criancas/${joao}/doc`)).corpo.doc);
     expect(v.diario.map((d) => d.id).sort()).toEqual(["d1", "d2"]);
@@ -143,18 +143,18 @@ describe("contas, crianças e pediatras", () => {
   });
 
   it("pediatra não edita o cadastro da criança; desativado, perde o acesso", async () => {
-    expect((await chicao("PUT", `/api/criancas/${joao}`, { crianca: { nome: "Outro", nascimento: "2026-01-01", sexo: "menino" } })).status).toBe(403);
-    await dono("PUT", `/api/admin/contas/${chicaoId}`, { pediatra: false });
-    expect((await chicao("GET", `/api/criancas/${joao}/doc`)).status).toBe(404);
-    await dono("PUT", `/api/admin/contas/${chicaoId}`, { pediatra: true });
-    expect((await chicao("GET", `/api/criancas/${joao}/doc`)).status).toBe(200);
+    expect((await francisco("PUT", `/api/criancas/${joao}`, { crianca: { nome: "Outro", nascimento: "2026-01-01", sexo: "menino" } })).status).toBe(403);
+    await dono("PUT", `/api/admin/contas/${franciscoId}`, { pediatra: false });
+    expect((await francisco("GET", `/api/criancas/${joao}/doc`)).status).toBe(404);
+    await dono("PUT", `/api/admin/contas/${franciscoId}`, { pediatra: true });
+    expect((await francisco("GET", `/api/criancas/${joao}/doc`)).status).toBe(200);
   });
 
   it("carteira: família envia, lê em segundo plano, pediatra vê", async () => {
     const env = await mae("POST", `/api/carteira?crianca=${joao}`, new Uint8Array([0xff, 0xd8, 0xff, 1]), "image/jpeg");
     expect(env.status).toBe(200);
     await new Promise((r) => setTimeout(r, 100));
-    const lista = (await chicao("GET", `/api/carteira?crianca=${joao}`)).corpo.carteiras;
+    const lista = (await francisco("GET", `/api/carteira?crianca=${joao}`)).corpo.carteiras;
     expect(lista[0].leitura.registros[0].calendarioId).toBe("bcg");
     expect(lista[0].enviadoPor).toBe("familia");
     expect(leituras).toBe(1);
@@ -167,17 +167,17 @@ describe("contas, crianças e pediatras", () => {
     expect((await mae("POST", `/api/pergunta?crianca=${joao}`, { pergunta: "quando começar a papinha?" })).corpo.resposta).toBe("ok");
     await mae("POST", `/api/pergunta?crianca=${joao}`, { pergunta: "outra dúvida" });
     expect((await mae("POST", `/api/pergunta?crianca=${joao}`, { pergunta: "mais uma" })).status).toBe(429);
-    expect((await chicao("GET", `/api/perguntas?crianca=${joao}`)).corpo.perguntas).toHaveLength(3);
+    expect((await francisco("GET", `/api/perguntas?crianca=${joao}`)).corpo.perguntas).toHaveLength(3);
   });
 
   it("financeiro é de cada pediatra; administrador redefine senha", async () => {
     const doc = gravar({}, "fontes", { id: "f1", nome: "Convênio A", tipo: "convenio" });
-    expect((await chicao("PUT", "/api/pediatra/financeiro", { doc })).corpo.doc.fontes.f1.nome).toBe("Convênio A");
+    expect((await francisco("PUT", "/api/pediatra/financeiro", { doc })).corpo.doc.fontes.f1.nome).toBe("Convênio A");
     expect((await dono("GET", "/api/pediatra/financeiro")).corpo.doc).toEqual({});
     expect((await mae("GET", "/api/pediatra/financeiro")).status).toBe(403);
-    await dono("PUT", `/api/admin/contas/${chicaoId}/senha`, { senha: "provisoria1" });
-    expect((await chicao("GET", "/api/conta")).status).toBe(401);
-    expect((await chicao("POST", "/api/conta/entrar", { email: "chicao@x.com", senha: "provisoria1" })).status).toBe(200);
+    await dono("PUT", `/api/admin/contas/${franciscoId}/senha`, { senha: "provisoria1" });
+    expect((await francisco("GET", "/api/conta")).status).toBe(401);
+    expect((await francisco("POST", "/api/conta/entrar", { email: "fran@x.com", senha: "provisoria1" })).status).toBe(200);
   });
 
   it("regras da IA: só o dono edita, e chegam à IA", async () => {

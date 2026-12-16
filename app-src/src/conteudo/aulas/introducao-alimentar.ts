@@ -50,7 +50,7 @@ export const INTRODUCAO_ALIMENTAR: Trilha = {
         "Fruta nos lanches: raspada, amassada ou em pedaços, e não em forma de suco.",
         "Tempere com cebola, alho, cheiro-verde e outras ervas. Caldo e tempero prontos ficam de fora. Sal: a Sociedade Brasileira de Pediatria orienta não colocar sal na comida do bebê antes de 1 ano, e o Ministério da Saúde, usar o mínimo possível.",
         "Carne e ovo sempre bem cozidos, nunca crus ou malpassados.",
-        "Lave as mãos antes de preparar e de dar a comida. Comida que sobrou no prato do bebê vai fora; o que não foi servido pode ficar na geladeira por até 24 horas.",
+        "Lave as mãos antes de preparar e de dar a comida. Comida que sobrou no prato do bebê vai fora; o que não foi servido vai para pote fechado e fica na geladeira por até 2 dias, ou no congelador por até 30 dias.",
       ],
       alerta: "Bebê que recusa quase tudo por muitos dias, perde peso ou parece doente: procure o pediatra ou a UBS.",
       simples: [
@@ -65,7 +65,7 @@ export const INTRODUCAO_ALIMENTAR: Trilha = {
         "O Guia Alimentar do Ministério da Saúde recomenda alimentar o bebê com comida de verdade (alimentos in natura e minimamente processados, como arroz, feijão, legumes, verduras, frutas, carnes e ovos). Um alimento de cada grupo no almoço e no jantar garante energia, proteína, ferro e vitaminas.",
         "Amassar com garfo, em vez de bater ou peneirar, mantém a textura de que o bebê precisa para aprender a mastigar. Deixar cada alimento separado no prato ajuda o bebê a conhecer o sabor de cada um.",
         "Temperos naturais (cebola, alho, ervas) dão sabor sem prejudicar. Caldos e temperos prontos têm muito sódio e aditivos. Sobre o sal, as orientações divergem: a Sociedade Brasileira de Pediatria recomenda não colocar antes de 1 ano, e o Ministério da Saúde, usar o mínimo possível. Em qualquer caso, quanto menos sal, melhor.",
-        "Higiene evita diarreia: mãos lavadas, carne e ovo bem cozidos. O que sobra no prato do bebê teve contato com a saliva dele e estraga rápido, por isso vai fora. A comida que não foi servida pode ficar na geladeira por até 24 horas.",
+        "Higiene evita diarreia: mãos lavadas, carne e ovo bem cozidos. O que sobra no prato do bebê teve contato com a saliva dele e estraga rápido, por isso vai fora. A comida que não foi servida, em pote fechado, dura até 2 dias na geladeira e até 30 dias no congelador.",
       ],
     },
     {

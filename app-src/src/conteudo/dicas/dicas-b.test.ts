@@ -3,11 +3,13 @@ import type { CategoriaDica, Dica } from "./tipos";
 import { INTESTINO } from "./intestino";
 import { PELE } from "./pele";
 import { CUIDADOS } from "./cuidados";
+import { ALIMENTACAO } from "./alimentacao";
 
 const GRUPOS: { nome: CategoriaDica; dicas: Dica[]; prefixo: string; minimo: number }[] = [
   { nome: "intestino", dicas: INTESTINO, prefixo: "in-", minimo: 10 },
   { nome: "pele", dicas: PELE, prefixo: "pe-", minimo: 14 },
   { nome: "cuidados", dicas: CUIDADOS, prefixo: "cu-", minimo: 12 },
+  { nome: "alimentacao", dicas: ALIMENTACAO, prefixo: "al-", minimo: 2 },
 ];
 const TODAS = GRUPOS.flatMap((g) => g.dicas);
 const DOSE = /\d\s?(mg|ml|mL|gotas)/i;

@@ -1,6 +1,6 @@
 // Dicas e receitas: conteúdo curto, prático, por idade, sempre em dois níveis.
 
-export type CategoriaDica = "receitas" | "estimular" | "choro-sono" | "telas" | "intestino" | "pele" | "cuidados";
+export type CategoriaDica = "receitas" | "estimular" | "choro-sono" | "telas" | "intestino" | "pele" | "cuidados" | "alimentacao";
 
 export type Dica = {
   /** Único em todo o app, com prefixo da categoria (ex.: "rc-papa-abobora"). */
@@ -27,6 +27,7 @@ export type Dica = {
 
 export const ROTULO_CATEGORIA: Record<CategoriaDica, string> = {
   receitas: "Receitas",
+  alimentacao: "Alimentação",
   estimular: "Brincar e estimular",
   "choro-sono": "Choro e sono",
   telas: "Telas",

@@ -17,6 +17,8 @@ import { docInicial, docParaVista, type Crianca } from "../src/lib/familia";
 import { alertasDaCrianca } from "../src/lib/alertas";
 import { hojeIso, idadeTexto } from "../src/lib/idade";
 import { dataValida, telefoneBr } from "../src/lib/convite";
+import { idValido, linkConsultorio } from "../src/lib/consultorio";
+import { gerarPdfConvite } from "./convite-pdf";
 
 // Um login para todos. Toda conta é família; o dono (primeira conta criada)
 // ativa quem é pediatra. Pediatra acompanha uma criança quando a família o
@@ -325,6 +327,16 @@ export function criarApp(o: Opcoes) {
   app.get("/api/publico", (_req, res) => {
     res.json({ email: !!o.carteiro });
   });
+
+  /** Convite do consultório: quem convida, para a tela de entrada (sem login). Só dados profissionais. */
+  app.get("/api/publico/pediatra/:id", rota(async (req) => {
+    const id = req.params.id;
+    if (!idValido(id)) throw new Erro(404, "Convite não encontrado.");
+    const [c] = await banco.q<Conta>(`select id, nome, registro, titulo, local from contas where id = $1 and pediatra`, [id.toLowerCase()]);
+    if (!c) throw new Erro(404, "Convite não encontrado.");
+    const cidade = (c.local ?? "").split(/[·,]/)[0].trim();
+    return { pediatra: { id: c.id, nome: c.nome, registro: c.registro ?? "", ...(c.titulo ? { titulo: c.titulo } : {}), ...(cidade ? { local: cidade } : {}) } };
+  }));
 
   app.post("/api/conta/confirmar", json, rota(async (req) => {
     const id = await usarToken((req.body as { token?: unknown }).token, "confirmar");
@@ -694,6 +706,17 @@ export function criarApp(o: Opcoes) {
       [req.conta!.id, tema.id, t, b.publicado === true],
     );
     return { ok: true };
+  }));
+
+  /** Cartaz ou cartões com o QR do consultório, para imprimir. */
+  ped.get("/convite.pdf", rota(async (req, res) => {
+    const modelo = req.query.modelo === "cartoes" ? "cartoes" : "cartaz";
+    const c = req.conta!;
+    const bytes = await gerarPdfConvite(modelo, { nome: c.nome, titulo: c.titulo ?? null, registro: c.registro ?? null }, linkConsultorio(o.urlBase ?? "https://app.tranquilim.com.br", c.id));
+    res.setHeader("content-type", "application/pdf");
+    res.setHeader("content-disposition", `inline; filename="tranquilim-${modelo}.pdf"`);
+    res.setHeader("cache-control", "private, no-store");
+    res.end(Buffer.from(bytes));
   }));
 
   ped.get("/financeiro", rota(async (req) => ({ doc: await lerDoc(`financeiro:${req.conta!.id}`) })));

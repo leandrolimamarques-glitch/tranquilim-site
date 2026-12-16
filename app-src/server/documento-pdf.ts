@@ -27,14 +27,14 @@ const TITULOS: Record<ConteudoDocumento["tipo"], string> = {
 };
 
 // Cores da marca (styles.css).
-const hex = (h: string): RGB => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-const NOITE = hex("#1E2A47");
-const LUZ = hex("#F2A93B");
-const PLUMA = hex("#F6EFE4");
-const CREME = hex("#FBF7F0");
-const LINHA = hex("#E2DACB");
-const MUDO = hex("#5D6378");
-const BRANCO = rgb(1, 1, 1);
+export const hex = (h: string): RGB => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
+export const NOITE = hex("#1E2A47");
+export const LUZ = hex("#F2A93B");
+export const PLUMA = hex("#F6EFE4");
+export const CREME = hex("#FBF7F0");
+export const LINHA = hex("#E2DACB");
+export const MUDO = hex("#5D6378");
+export const BRANCO = rgb(1, 1, 1);
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const dataBr = (iso: string) => (/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("/") : iso);
@@ -61,7 +61,7 @@ function idade(nascimento: string, em: string): string {
 const requerer = createRequire(import.meta.url);
 const arquivoFonte = (familia: string, peso: number) => readFileSync(requerer.resolve(`@fontsource/${familia}/files/${familia}-latin-${peso}-normal.woff`));
 let fontesCache: Record<string, Uint8Array> | null = null;
-function bytesFontes() {
+export function bytesFontes() {
   fontesCache ??= {
     texto: arquivoFonte("figtree", 400),
     medio: arquivoFonte("figtree", 600),
@@ -70,10 +70,10 @@ function bytesFontes() {
   };
   return fontesCache;
 }
-type Fontes = { texto: PDFFont; medio: PDFFont; forte: PDFFont; marca: PDFFont };
+export type Fontes = { texto: PDFFont; medio: PDFFont; forte: PDFFont; marca: PDFFont };
 
 // ---------- coruja (mesmo desenho do Coruja.tsx, em vetor) ----------
-function coruja(page: PDFPage, x: number, yTopo: number, tamanho: number, opacidade = 1) {
+export function coruja(page: PDFPage, x: number, yTopo: number, tamanho: number, opacidade = 1) {
   const s = tamanho / 120;
   const o = { x, y: yTopo, scale: s, opacity: opacidade, borderOpacity: opacidade };
   const c = (cx: number, cy: number, r: number, cor: RGB) => page.drawCircle({ x: x + cx * s, y: yTopo - cy * s, size: r * s, color: cor, opacity: opacidade });
@@ -100,7 +100,7 @@ const M = 48;
 const LARGURA = L - 2 * M;
 const BASE_ASSINATURA = 150; // altura reservada para assinatura + rodapé
 
-function quebrar(t: string, fonte: PDFFont, tam: number, largura: number): string[] {
+export function quebrar(t: string, fonte: PDFFont, tam: number, largura: number): string[] {
   const saida: string[] = [];
   for (const paragrafo of t.split("\n")) {
     let atual = "";

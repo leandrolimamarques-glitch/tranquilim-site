@@ -10,13 +10,14 @@ import { lerFinanceiro, ROTULO_TIPO, valorBruto, type Lancamento } from "../../l
 import { reais } from "../../lib/dinheiro";
 import type { Alerta } from "../../lib/alertas";
 import { Caderneta, type SecaoCaderneta } from "../Caderneta";
+import { QrDoConsultorio } from "../ConviteConsultorio";
 
 type DocRemoto = ReturnType<typeof useDocRemoto>;
 
 type Paciente = { id: string; crianca: Crianca; responsaveis: string; email: string; desde: string | null; atualizadoEm: string | null; alertas: Alerta[] };
 type PedidoEnviado = { id: string; email: string; criadoEm: string };
 
-export function Pacientes({ medico, financeiro, abrirNoProntuario }: { medico: Medico; financeiro: DocRemoto; abrirNoProntuario: (id: string) => void }) {
+export function Pacientes({ pediatraId, medico, financeiro, abrirNoProntuario }: { pediatraId: string; medico: Medico; financeiro: DocRemoto; abrirNoProntuario: (id: string) => void }) {
   const [lista, setLista] = useState<Paciente[] | null>(null);
   const [pedidos, setPedidos] = useState<PedidoEnviado[]>([]);
   const [erro, setErro] = useState("");
@@ -38,10 +39,10 @@ export function Pacientes({ medico, financeiro, abrirNoProntuario }: { medico: M
 
   const p = lista?.find((x) => x.id === aberto);
   if (p) return <VerPaciente key={p.id} p={p} medico={medico} financeiro={financeiro} abrirNoProntuario={abrirNoProntuario} voltar={() => { setAberto(null); void carregar(); window.scrollTo(0, 0); }} />;
-  return <Lista lista={lista} pedidos={pedidos} erro={erro} abrir={(id) => { setAberto(id); window.scrollTo(0, 0); }} recarregar={carregar} />;
+  return <Lista pediatraId={pediatraId} lista={lista} pedidos={pedidos} erro={erro} abrir={(id) => { setAberto(id); window.scrollTo(0, 0); }} recarregar={carregar} />;
 }
 
-function Lista({ lista, pedidos, erro, abrir, recarregar }: { lista: Paciente[] | null; pedidos: PedidoEnviado[]; erro: string; abrir: (id: string) => void; recarregar: () => Promise<void> }) {
+function Lista({ pediatraId, lista, pedidos, erro, abrir, recarregar }: { pediatraId: string; lista: Paciente[] | null; pedidos: PedidoEnviado[]; erro: string; abrir: (id: string) => void; recarregar: () => Promise<void> }) {
   const [busca, setBusca] = useState("");
   const [soAviso, setSoAviso] = useState(false);
   const [email, setEmail] = useState("");
@@ -72,8 +73,9 @@ function Lista({ lista, pedidos, erro, abrir, recarregar }: { lista: Paciente[] 
           <div className="contador"><b style={{ color: lista.some(comAviso) ? "var(--ps)" : undefined }}>{lista.filter(comAviso).length}</b><span>com aviso</span></div>
         </div>
       )}
+      <QrDoConsultorio pediatraId={pediatraId} />
       <div className="card">
-        <h3>Adicionar paciente</h3>
+        <h3>Adicionar pelo e-mail</h3>
         <p className="muted">Digite o e-mail que a família usa no Tranquilim. Ela recebe o pedido no app e escolhe quais filhos você vai acompanhar. A família também pode escolher você na lista de pediatras.</p>
         <div className="grade2">
           <label className="campo">E-mail da família<input id="email-familia" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>

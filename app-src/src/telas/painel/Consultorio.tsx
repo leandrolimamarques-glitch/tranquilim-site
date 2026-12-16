@@ -29,7 +29,7 @@ export function Consultorio({ conta, recarregar }: { conta: ContaInfo; recarrega
           </button>
         ))}
       </div>
-      {parte === "pacientes" && <Pacientes medico={{ nome: conta.nome, registro: conta.registro ?? "", titulo: conta.titulo ?? undefined }} financeiro={financeiro} abrirNoProntuario={abrirNoProntuario} />}
+      {parte === "pacientes" && <Pacientes pediatraId={conta.id} medico={{ nome: conta.nome, registro: conta.registro ?? "", titulo: conta.titulo ?? undefined }} financeiro={financeiro} abrirNoProntuario={abrirNoProntuario} />}
       {parte === "prontuario" && <Prontuario abrirId={abrirId} limparAbrir={limparAbrir} />}
       {parte === "agenda" && <Agenda financeiro={financeiro} />}
       {parte === "financeiro" && <FinanceiroTela financeiro={financeiro} />}

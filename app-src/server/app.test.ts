@@ -60,6 +60,7 @@ function navegador() {
       if (c.includes("Expires=Thu, 01 Jan 1970")) pote.delete(k);
       else pote.set(k, v);
     }
+    if ((r.headers.get("content-type") ?? "").startsWith("application/pdf")) return { status: r.status, corpo: { pdf: new Uint8Array(await r.arrayBuffer()) } };
     const texto = await r.text();
     return { status: r.status, corpo: texto ? JSON.parse(texto) : null };
   };
@@ -492,5 +493,41 @@ describe("perguntas anônimas para estudo", () => {
     expect((await f("GET", "/api/admin/perguntas.csv")).status).toBe(403);
     const r = await fetch(`${base0()}/api/admin/perguntas.csv`, { headers: { cookie: "" } });
     expect(r.status).toBe(401);
+  });
+});
+
+describe("convite do consultório (QR)", () => {
+  it("mostra só os dados profissionais de quem convida e gera cartaz e cartões", async () => {
+    const adm = navegador();
+    await adm("POST", "/api/conta/entrar", { email: "dono@x.com", senha: "segredo123" });
+    const ped = navegador();
+    await ped("POST", "/api/conta/cadastro", { nome: "Ana Pediatra", email: "ana.qr@x.com", senha: "segredo123", aceite: VERSAO_TERMOS });
+    const [conta] = (await adm("GET", "/api/admin/contas?busca=ana pediatra")).corpo.contas as { id: string }[];
+    const anonimo = navegador();
+    expect((await anonimo("GET", `/api/publico/pediatra/${conta.id}`)).status).toBe(404); // ainda não é pediatra
+    await adm("PUT", `/api/admin/contas/${conta.id}`, { pediatra: true, registro: "CRM-SP 123 · RQE 456" });
+
+    const r = await anonimo("GET", `/api/publico/pediatra/${conta.id.toUpperCase()}`);
+    expect(r.status).toBe(200);
+    expect(r.corpo.pediatra).toMatchObject({ id: conta.id, nome: "Ana Pediatra", registro: "CRM-SP 123 · RQE 456" });
+    expect(JSON.stringify(r.corpo)).not.toContain("ana.qr@x.com");
+    expect((await anonimo("GET", "/api/publico/pediatra/nao-e-id")).status).toBe(404);
+
+    // A família que chegou pelo QR aceita e o pediatra passa a acompanhar.
+    const fam = navegador();
+    await fam("POST", "/api/conta/cadastro", { nome: "Bia", email: "bia.qr@x.com", senha: "segredo123", aceite: VERSAO_TERMOS });
+    const k = (await fam("POST", "/api/criancas", { crianca: { nome: "Teo", nascimento: "2025-06-01", sexo: "menino" } })).corpo.id;
+    expect((await fam("POST", `/api/criancas/${k}/pediatra`, { pediatraId: conta.id })).status).toBe(200);
+    const pac = (await ped("GET", "/api/pediatra/pacientes")).corpo.pacientes as { crianca: { nome: string } }[];
+    expect(pac.map((p) => p.crianca.nome)).toContain("Teo");
+
+    for (const modelo of ["cartaz", "cartoes"]) {
+      const pdf = await ped("GET", `/api/pediatra/convite.pdf?modelo=${modelo}`);
+      expect(pdf.status).toBe(200);
+      const bytes = pdf.corpo.pdf as Uint8Array;
+      expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe("%PDF-");
+      expect(bytes.length).toBeGreaterThan(5000);
+    }
+    expect((await fam("GET", "/api/pediatra/convite.pdf")).status).toBe(403);
   });
 });

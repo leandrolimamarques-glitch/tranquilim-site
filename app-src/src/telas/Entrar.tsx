@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { Coruja } from "../Coruja";
 import { api } from "../lib/api";
 import { Sobre } from "./Sobre";
@@ -7,8 +7,9 @@ import { CaixaAceite, Legal } from "./Legal";
 import { VERSAO_TERMOS } from "../conteudo/versao-termos";
 import { VISTA_VAZIA } from "../lib/familia";
 
-export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
-  const [modo, setModo] = useState<"entrar" | "criar">("entrar");
+export function Entrar({ aoEntrar, convite }: { aoEntrar: () => void; convite?: ReactNode }) {
+  // Quem chega pelo QR do consultório quase sempre ainda não tem conta.
+  const [modo, setModo] = useState<"entrar" | "criar">(convite ? "criar" : "entrar");
   const [f, setF] = useState({ nome: "", email: "", senha: "" });
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -49,6 +50,7 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
         <h1 style={{ fontSize: 30 }}>Tranquilim</h1>
         <p className="muted">Orientação em saúde infantil feita por médicos, na hora da dúvida.</p>
       </div>
+      {convite}
       <button className="opcao" style={{ borderColor: "var(--ps)" }} onClick={() => setPs(true)}>
         Criança passando mal agora?
         <span className="muted" style={{ display: "block", fontWeight: 500, fontSize: 14 }}>Vai ao PS, liga ou espera? Funciona sem conta e sem internet.</span>

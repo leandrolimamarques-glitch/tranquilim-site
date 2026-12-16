@@ -15,6 +15,8 @@ import { Coruja } from "./Coruja";
 import { Sobre } from "./telas/Sobre";
 import { Confirmar, Redefinir } from "./telas/Senha";
 import { PedirAceite } from "./telas/Legal";
+import { ConviteNaEntrada, ConviteNoInicio } from "./telas/ConviteConsultorio";
+import { lerConvite } from "./lib/consultorio";
 
 export type Aba = "inicio" | "ps" | "trilhas" | "caderneta" | "ajustes" | "pergunta" | "consultorio" | "sobre";
 export type Navegar = (aba: Aba, opcoes?: { secao?: SecaoCaderneta; fluxo?: string }) => void;
@@ -42,9 +44,10 @@ function ComSessao() {
     );
   }
   if (sessao === null) {
+    const convite = lerConvite();
     return (
       <div className="app">
-        <main className="conteudo sem-abas"><Entrar aoEntrar={() => void recarregar()} /></main>
+        <main className="conteudo sem-abas"><Entrar aoEntrar={() => void recarregar()} convite={convite ? <ConviteNaEntrada id={convite} /> : null} /></main>
       </div>
     );
   }
@@ -97,6 +100,7 @@ function Logado({ sessao, recarregar, semConexao }: { sessao: Sessao; recarregar
   const [secao, setSecao] = useState<SecaoCaderneta>("vacinas");
   const [fluxoInicial, setFluxoInicial] = useState<string | null>(null);
   const [cadastrando, setCadastrando] = useState(false);
+  const convite = lerConvite();
 
   const escolher = (id: string) => {
     setCriancaIdEstado(id);
@@ -175,6 +179,7 @@ function Logado({ sessao, recarregar, semConexao }: { sessao: Sessao; recarregar
             <Topo navegar={navegar} />
             {sessao.emailLigado && !sessao.conta.emailVerificado && <ConfirmeEmail email={sessao.conta.email} />}
             <Pedidos sessao={sessao} recarregar={recarregar} />
+            {convite && <ConviteNoInicio id={convite} sessao={sessao} recarregar={recarregar} />}
             {sessao.criancas.length > 1 && <Seletor criancas={sessao.criancas} atual={c?.id ?? ""} escolher={escolher} />}
             {precisaCrianca(<Inicio dados={dados} atualizar={atualizar} navegar={navegar} />)}
           </>
